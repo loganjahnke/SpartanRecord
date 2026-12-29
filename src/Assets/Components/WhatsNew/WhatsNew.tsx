@@ -100,6 +100,11 @@ export function WhatsNew(props: WhatsNewProps)
 		new Feature("iOS App", "Track your stats in the Spartan Record app!", "https://apps.apple.com/us/app/spartan-record/id6470414461"),
 	]);
 
+	features.set("4.21", [
+		new Feature("Expanded Season History", "Historic stats have moved to their own page and been given an update! Unforunately, as far as I can tell, Halo Studios stopped tracking new matches in seasons so the Infinite season is no longer being added to."),
+		new Feature("iOS App", "Track your stats in the Spartan Record app!", "https://apps.apple.com/us/app/spartan-record/id6470414461"),
+	]);
+
 	return (
 		<Card sx={{ background: ArrowheadTheme.card + "DD" }}>
 			<CardContent>
