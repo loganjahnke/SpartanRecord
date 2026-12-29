@@ -4,7 +4,6 @@ import { Helmet } from "react-helmet";
 import { useParams } from "react-router-dom";
 
 import { ViewProps } from "./Props/ViewProps";
-import { ServiceRecord } from "../Objects/Model/ServiceRecord";
 import { Cookie } from "../Objects/Helpers/Cookie";
 import { SRTabs } from "../Assets/Components/Layout/AHDrawer";
 import { ServiceRecordGrid } from "../Assets/Components/ServiceRecord/ServiceRecordGrid";
@@ -23,7 +22,6 @@ export function PlayerView(props: ViewProps)
 	
 	//#region State
 	const [error, setError] = useState<string>("");
-	const [historicStats, setHistoricStats] = useState<ServiceRecord[]>([]);
 	const [showPerMatch, setShowPerMatch] = useState(false);
 	const [season, setSeason] = useState("");
 	const [seasons, setSeasons] = useState<HaloDotAPISeason[]>([]);
@@ -50,15 +48,14 @@ export function PlayerView(props: ViewProps)
 		setLoadingMessage("Loading " + gamertag);
 				
 		// Get the player from firebase and show on screen
-		const player = await app.GetPlayerFromFirebase(gamertag, season, true);
+		const player = await app.GetPlayerFromFirebase(gamertag, season);
 
 		// Update state
 		updatePlayer(player.gamertag, player.appearance, player.serviceRecord, player.csrs, player.careerRank);
-		setHistoricStats(player.historicStats ?? [new ServiceRecord(), new ServiceRecord(), new ServiceRecord()]);
 
 		return player;
 
-	}, [gamertag, app, season, setLoadingMessage, updatePlayer, setHistoricStats]);
+	}, [gamertag, app, season, setLoadingMessage, updatePlayer]);
 
 	/**
 	 * Loads the player from GruntAPI
@@ -140,65 +137,6 @@ export function PlayerView(props: ViewProps)
 	}, [gamertag, app, season, setLoadingMessage, setApiError, updatePlayer, setBackgroundLoadingProgress, clearLoadingMessages]);
 
 	/**
-	 * Loads historic season statistics
-	 */
-	const loadHistoricStatistics = useCallback(async (currHistoricStats?: ServiceRecord[]) =>
-	{
-		// If we are already syncing this gamertag, quit early
-		if (!gamertag || season)
-		{ 
-			clearLoadingMessages();
-			return; 
-		}
-
-		// Update loading message
-		setBackgroundLoadingProgress("Loading historic statistics");
-
-		// Get the seasons
-		const allSeasons = await app.GetSeasons();
-		const currentSeason = await app.GetCurrentSeason();
-		if (!currentSeason) { return; }
-
-		// Only update current season since we have the previous ones
-		if (currHistoricStats && currHistoricStats.length > 0 && await app.DoesPlayerHavePrevSeasons(gamertag))
-		{
-			Debugger.Simple("PlayerView", "loadHistoricStatistics()", "Previous statistics already cached");
-
-			// Add old ones, remove newest one
-			const prevSRs = Array.from(currHistoricStats);
-			prevSRs.pop();
-
-			// Get data from GruntAPI, update Firebase
-			const sr = await app.GetServiceRecordData(gamertag, currentSeason.properties.identifier);
-			await app.SetPreviousSeasonStats(gamertag, currentSeason.properties.identifier, sr);
-
-			// Add to prevSRs
-			prevSRs.push(new ServiceRecord(sr, currentSeason.properties.identifier));
-
-			// Update state
-			setHistoricStats(prevSRs);
-			clearLoadingMessages();
-			return;
-		}
-
-		// Loop through all old seasons if we don't have this cached in Firebase
-		const prevSRs = [];
-		for (const s of allSeasons)
-		{
-			Debugger.Simple("PlayerView", "loadHistoricStatistics()", "Getting season " + s.properties.identifier + " from GruntAPI");
-
-			const sr = await app.GetServiceRecordData(gamertag, s.properties.identifier);
-			await app.SetPreviousSeasonStats(gamertag, s.properties.identifier, sr);
-			prevSRs.push(new ServiceRecord(sr, s.properties.identifier));
-		}
-		
-		// Show background loading message
-		setHistoricStats(prevSRs);
-		clearLoadingMessages();
-
-	}, [gamertag, app, season, setBackgroundLoadingProgress, setHistoricStats, clearLoadingMessages]);
-
-	/**
 	 * Loads the data for the view
 	 */
 	const loadData = useCallback(async () => 
@@ -231,11 +169,7 @@ export function PlayerView(props: ViewProps)
 		const firebasePlayer = await loadFromFirebase();
 
 		// Load from GruntAPI
-		if (await loadFromGruntDotAPI(firebasePlayer))
-		{
-			// Update historic statistics
-			await loadHistoricStatistics(firebasePlayer.historicStats);
-		}
+		await loadFromGruntDotAPI(firebasePlayer);
 
 		// Clear loading messages
 		clearLoadingMessages();
@@ -243,7 +177,7 @@ export function PlayerView(props: ViewProps)
 		// Log event
 		app.logger.LogViewServiceRecord();
 
-	}, [app, gamertag, seasons, switchTab, loadFromFirebase, loadFromGruntDotAPI, loadHistoricStatistics, clearLoadingMessages]);
+	}, [app, gamertag, seasons, switchTab, loadFromFirebase, loadFromGruntDotAPI, clearLoadingMessages]);
 	
 	useEffect(() =>
 	{
@@ -274,7 +208,6 @@ export function PlayerView(props: ViewProps)
 					seasons={seasons}
 					setSeason={setSeason}
 					csrs={player.csrs}
-					historicStats={historicStats}
 					showPerMatch={showPerMatch}
 					setShowPerMatch={setShowPerMatch}
 				/>}

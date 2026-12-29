@@ -200,38 +200,6 @@ export class SCFirebase
 	}
 
 	/**
-	 * Determines if the previous season's are cached for a given gamertag
-	 * @param gamertag the gamertag to evaluate
-	 * @param seasons the available seasons
-	 * @param checkFinalSeasonInArray if true, checks all seasons in the input array
-	 * @returns true if we have these seasons saved in Firebase
-	 */
-	public async HasHistoricSeasonsCached(gamertag: string, seasons: HaloDotAPISeason[], checkFinalSeasonInArray?: boolean): Promise<boolean>
-	{
-		Debugger.Print("SCFirebase", "HasHistoricSeasonsCached()", gamertag);
-		
-		if (!seasons || seasons.length === 0) { return false; }
-
-		const snapshot = await this.__get(`service_record/historic/cached/${gamertag}`);
-		if (!snapshot) { return false; }
-
-		const result = snapshot.val();
-		if (!result) { return false; }
-
-		this.__setReadSize("HasHistoricSeasonsCached", result);
-
-		const currSeason = seasons[seasons.length - 1];
-		for (const season of seasons)
-		{
-			if (!checkFinalSeasonInArray && season.properties.identifier === currSeason.properties.identifier) { continue; }
-			Debugger.Continue(season.properties.identifier + ": " + result[season.properties.identifier]);
-			if (!result[season.properties.identifier]) { return false; }
-		}
-
-		return true;
-	}
-
-	/**
 	 * Gets all uncached seasons from the input array
 	 * @param gamertag the gamertag to evaluate
 	 * @param seasons the available seasons

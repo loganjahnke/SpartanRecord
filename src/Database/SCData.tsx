@@ -192,17 +192,6 @@ export class SCData
 	}
 
     /**
-	 * Determines if the previous season's are cached for a given gamertag
-	 * @param gamertag the gamertag to evaluate
-	 * @returns true if we have these seasons saved in Firebase
-	 */
-    public async DoesPlayerHavePrevSeasons(gamertag: string): Promise<boolean> 
-    {
-        const seasons = await this.GetSeasons();
-        return await this.firebase.HasHistoricSeasonsCached(gamertag, seasons);
-    }
-
-    /**
 	 * Gets all uncached seasons from the input array
 	 * @param gamertag the gamertag to evaluate
 	 * @param seasons the available seasons

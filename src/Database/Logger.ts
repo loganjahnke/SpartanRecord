@@ -39,6 +39,11 @@ export class Logger
     }
 
     /**
+     * Logs an event in Firebase analytics for viewing the gamertag's season history
+     */
+    public LogViewHistoric = (): void => this.__logEvent("view_historic_sr");
+
+    /**
      * Logs an event in Firebase analytics for going to the subscribe page
      */
     public LogSubscribe = (): void => this.__logEvent("subscribe_page");

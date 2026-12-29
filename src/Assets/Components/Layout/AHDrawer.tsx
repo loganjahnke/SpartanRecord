@@ -7,7 +7,7 @@ import PrimaryLogo from "../../Images/Primary/Spartan-Record-Logo-Primary-White.
 
 import { MatchesIcon, MedalsIcon, PlaylistsIcon, RankedIcon, SearchIcon, ServiceRecordIcon, SocialIcon, VariantsIcon, CreditsIcon, SpartanCompanyIcon } from "../../Icons/CustomIcons";
 import { ArrowheadTheme } from "../../Theme/ArrowheadTheme";
-import { UsbRounded, GamepadRounded, LeaderboardRounded, LockOutlined, CompareArrows, PlayArrow, CalendarMonth } from "@mui/icons-material";
+import { UsbRounded, GamepadRounded, LeaderboardRounded, LockOutlined, CompareArrows, PlayArrow, CalendarMonth, Timeline } from "@mui/icons-material";
 import { Version } from "../../../Objects/Helpers/Statics/Version";
 
 export enum SRTabs
@@ -18,6 +18,7 @@ export enum SRTabs
 
 	ServiceRecord = "Service Record",
 	CareerRank = "Career Rank",
+	SeasonHistory = "Season History",
 	Compare = "Compare",
 	Playlists = "Playlists",
 	Variants = "Variants",
@@ -99,6 +100,9 @@ export function AHDrawer(props: AHDrawerProps)
 				break;
 			case SRTabs.CareerRank:
 				switchTab(`/career_rank/${player.gamertag}`, newTab);
+				break;
+			case SRTabs.SeasonHistory:
+				switchTab(`/service_record/historic/${player.gamertag}`, newTab);
 				break;
 			case SRTabs.Playlists:
 				switchTab(`/service_record/${ServiceRecordFilter.Playlist}/${player.gamertag}`, newTab);
@@ -231,6 +235,7 @@ export function AHDrawer(props: AHDrawerProps)
 					<Tab value={SRTabs.YearInReview} label={SRTabs.YearInReview} icon={<CalendarMonth />} iconPosition="start" />
 					<Tab value={SRTabs.ServiceRecord} label={SRTabs.ServiceRecord} icon={<ServiceRecordIcon />} iconPosition="start" />
 					<Tab value={SRTabs.CareerRank} label={SRTabs.CareerRank} icon={<SpartanCompanyIcon fontSize="inherit" />} sx={tiny} iconPosition="start" />
+					<Tab value={SRTabs.SeasonHistory} label={SRTabs.SeasonHistory} icon={<Timeline fontSize="inherit" />} sx={tiny} iconPosition="start" />
 					<Tab value={SRTabs.Compare} label={SRTabs.Compare} icon={<CompareArrows fontSize="inherit" />} sx={tiny} iconPosition="start" />
 					<Tab value={SRTabs.Playlists} label={SRTabs.Playlists} icon={<PlaylistsIcon fontSize="inherit" />} sx={tiny} iconPosition="start" />
 					<Tab value={SRTabs.Variants} label={SRTabs.Variants} icon={<VariantsIcon fontSize="inherit" />} sx={tiny} iconPosition="start" />
@@ -266,6 +271,7 @@ export function AHDrawer(props: AHDrawerProps)
 					<Tab value={SRTabs.YearInReview} label={SRTabs.YearInReview} icon={<CalendarMonth />} iconPosition="start" />
 					<Tab value={SRTabs.ServiceRecord} label={SRTabs.ServiceRecord} icon={<ServiceRecordIcon />} iconPosition="start" />
 					<Tab value={SRTabs.CareerRank} label={SRTabs.CareerRank} icon={<SpartanCompanyIcon fontSize="inherit" />} sx={tiny} iconPosition="start" />
+					<Tab value={SRTabs.SeasonHistory} label={SRTabs.SeasonHistory} icon={<Timeline fontSize="inherit" />} sx={tiny} iconPosition="start" />
 					<Tab value={SRTabs.Compare} label={SRTabs.Compare} icon={<CompareArrows fontSize="inherit" />} sx={tiny} iconPosition="start" />
 					<Tab value={SRTabs.Playlists} label={SRTabs.Playlists} icon={<PlaylistsIcon fontSize="inherit" />} sx={tiny} iconPosition="start" />
 					<Tab value={SRTabs.Variants} label={SRTabs.Variants} icon={<VariantsIcon fontSize="inherit" />} sx={tiny} iconPosition="start" />

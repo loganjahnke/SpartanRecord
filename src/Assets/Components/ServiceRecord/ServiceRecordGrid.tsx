@@ -11,7 +11,6 @@ import { MatchesBreakdown } from "../Breakdowns/MatchesBreakdown";
 import { ShotsBreakdown } from "../Breakdowns/ShotsBreakdown";
 import { TimePlayed } from "../Breakdowns/TimePlayed";
 import { VehicleBreakdown } from "../Breakdowns/VehicleBreakdown";
-import { SeasonsChart } from "../Charts/SeasonsChart";
 import { TopMedals } from "../Medals/TopMedals";
 import { SeasonChooser } from "./SeasonChooser";
 import { ServiceRecordFilters } from "./ServiceRecordFilters";
@@ -34,7 +33,6 @@ interface ServiceRecordGridProps
 	showPerMatch: boolean;
 	serviceRecord: ServiceRecord;
 	csrs?: CSRS[];
-	historicStats?: ServiceRecord[];
 	isSubscribedToPatreon?: boolean;
 	season?: string;
 	title?: string;
@@ -43,7 +41,7 @@ interface ServiceRecordGridProps
 
 export function ServiceRecordGrid(props: ServiceRecordGridProps)
 {
-	const { app, gamertag, seasons, showPerMatch, serviceRecord, csrs, historicStats, season, title, careerRank, isSubscribedToPatreon, setSeason, setShowPerMatch } = props;
+	const { app, gamertag, seasons, showPerMatch, serviceRecord, csrs, season, title, careerRank, isSubscribedToPatreon, setSeason, setShowPerMatch } = props;
 
 	const [menu, setMenu] = useState(-1);
 
@@ -134,9 +132,6 @@ export function ServiceRecordGrid(props: ServiceRecordGridProps)
 				<Grid item xs={12}>
 					<TopMedals medals={serviceRecord.medals} matchesPlayed={serviceRecord.matchesPlayed} showPerMatch={showPerMatch} />
 				</Grid>
-				{historicStats && (!season) && seasons && <Grid item xs={12}>
-					<SeasonsChart seasons={seasons} historicServiceRecords={historicStats} />
-				</Grid>}
 				{!isSubscribedToPatreon && <Grid item xs={12}>
 					<FluidAd adId="4720270834" isAdFree={isSubscribedToPatreon} />
 				</Grid>}

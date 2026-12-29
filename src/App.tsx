@@ -6,6 +6,7 @@ import { ThemeProvider } from '@mui/material/styles';
 import { SpartanCompanyView } from "./Pages/Spartan Company/SpartanCompanyView";
 import { ArrowheadTheme } from "./Assets/Theme/ArrowheadTheme";
 import { PlayerView } from "./Pages/PlayerView";
+import { HistoricView } from "./Pages/HistoricView";
 import { MedalsView } from "./Pages/MedalsView";
 import { useCallback, useMemo, useState } from "react";
 import { MultiMatchesView } from "./Pages/Matches/MultiMatchesView";
@@ -165,6 +166,7 @@ const App = () =>
 
 					{/* Service Record Views */}
 					<Route path="/service_record/:gamertag" element={<PlayerView app={arrowhead} setLoadingMessage={setLoadingMessage} setBackgroundLoadingProgress={setBackgroundLoadingProgress} player={player} updatePlayer={updatePlayer} switchTab={switchTab} setApiError={setApiError} isSubscribedToPatreon />} />
+					<Route path="/service_record/historic/:gamertag" element={<HistoricView app={arrowhead} setLoadingMessage={setLoadingMessage} setBackgroundLoadingProgress={setBackgroundLoadingProgress} player={player} updatePlayer={updatePlayer} switchTab={switchTab} setApiError={setApiError} isSubscribedToPatreon />} />
 					<Route path="/service_record/:node/:gamertag" element={<FilteredView app={arrowhead} setLoadingMessage={setLoadingMessage} setBackgroundLoadingProgress={setBackgroundLoadingProgress} player={player} updatePlayer={updatePlayer} switchTab={switchTab} setApiError={setApiError} isSubscribedToPatreon />} />
 					<Route path="/service_record/:node/:gamertag/:filter" element={<FilteredView app={arrowhead} setLoadingMessage={setLoadingMessage} setBackgroundLoadingProgress={setBackgroundLoadingProgress} player={player} updatePlayer={updatePlayer} switchTab={switchTab} setApiError={setApiError} isSubscribedToPatreon />} />
 					
