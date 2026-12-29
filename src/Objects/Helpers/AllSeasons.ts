@@ -332,7 +332,7 @@ export const AllSeasons = {
         },
         {
             "id": 13,
-            "version": 1,
+            "version": 2,
             "season_name": "Infinite",
             "name": "Infinite",
             "description": "Placeholder Short Description",
@@ -346,7 +346,7 @@ export const AllSeasons = {
             },
             "properties": {
                 "identifier": "Season13-Op1",
-                "csr": "CsrSeason13-1"
+                "csr": "CsrSeason13-2"
             },
             "availability": [
                 {
