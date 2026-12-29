@@ -1,4 +1,4 @@
-import { App } from "firebase-admin/app";
+import { FirebaseApp } from "firebase/app";
 import { Analytics } from "firebase/analytics";
 import { Database } from "firebase/database";
 import { Leader, LeaderboardAverages } from "../Objects/Model/Leader";
@@ -30,7 +30,7 @@ export enum ServiceRecordType
 
 export class SCData
 {
-    public app: App;
+    public app: FirebaseApp;
     public logger: Logger;
     public firebase: SCFirebase;
     public halodapi: SCPostman;
@@ -44,7 +44,7 @@ export class SCData
      * @param database the database manager
      * @param analytics the analytics manager
      */
-    constructor(app: App, database: Database, analytics: Analytics)
+    constructor(app: FirebaseApp, database: Database, analytics: Analytics)
     {
         this.app = app;
         this.logger = new Logger(analytics);
