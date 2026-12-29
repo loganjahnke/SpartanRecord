@@ -48,10 +48,12 @@ export class SCPostman
 		if (!season)
 		{
 			const newSR = await this.GetServiceRecord(player);
-			if (!newSR) 
-			{ 
-				player.serviceRecord.error = "Could not load player";
-				return player; 
+			if (SCPostman.__isFailedServiceRecord(player.serviceRecordData))
+			{
+				// Fall back to the cached player so callers don't overwrite good data with empty data
+				await this.__firebase.GetPlayer(player);
+				if (player.serviceRecord.IsEmpty()) { player.serviceRecord.error = "Could not load player"; }
+				return player;
 			}
 
 			if (newSR.matchesPlayed === oldSR?.matchesPlayed)
@@ -94,11 +96,14 @@ export class SCPostman
 		// See if anything has updated
 		if (!season)
 		{
+			const currSR = player.serviceRecord;
 			const newSR = await this.GetServiceRecord(player);
-			if (!newSR) 
-			{ 
-				player.serviceRecord.error = "Could not load player";
-				return; 
+			if (SCPostman.__isFailedServiceRecord(player.serviceRecordData))
+			{
+				// Keep what we already had, only show an error if that was nothing
+				if (currSR && !currSR.IsEmpty()) { player.serviceRecord = currSR; }
+				else { player.serviceRecord.error = "Could not load player"; }
+				return;
 			}
 
 			if (newSR.matchesPlayed === currMatchesPlayed)
@@ -665,6 +670,16 @@ export class SCPostman
 	//#endregion
 
 	//#region Private Static
+	/**
+	 * Checks if the service record request failed
+	 * @param data the raw service record response
+	 * @returns true if there is no usable service record
+	 */
+	private static __isFailedServiceRecord(data?: ServiceRecordSchema): boolean
+	{
+		return !data || !!(data as any).error;
+	}
+
 	/**
 	 * Fetches the JSON of a URL
 	 * @param node the node to fetch
