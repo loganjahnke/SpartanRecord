@@ -8,7 +8,7 @@ import { ArrowheadTheme } from "./Assets/Theme/ArrowheadTheme";
 import { PlayerView } from "./Pages/PlayerView";
 import { HistoricView } from "./Pages/HistoricView";
 import { MedalsView } from "./Pages/MedalsView";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { MultiMatchesView } from "./Pages/Matches/MultiMatchesView";
 import { FilteredView } from "./Pages/FilteredView";
 import { SCData } from "./Database/SCData";
@@ -75,6 +75,12 @@ const App = () =>
 	//#endregion
 
 	//#region Callback and Effect
+	/** Show the API limit message whenever the API says we sent too many requests */
+	useEffect(() =>
+	{
+		arrowhead.halodapi.OnRateLimited = () => setApiError(true);
+	}, [arrowhead]);
+
 	/**
 	 * Updates the player
 	 * @param gamertag the new gamertag of the player

@@ -45,14 +45,16 @@ export function BetaSingleMatchView(props: ViewProps)
 		
 		// Get the match
 		const match = await app.GetMatch(id);
-		setMatch(match);
-
-		if (!match) 
+		if (!match?.id) 
 		{ 
+			setLoadingMessage("");
+
 			// Ensure we can update from HaloDotAPI
 			if (!await app.CanUpdate()) { setApiError(true); }
 			return; 
 		}
+
+		setMatch(match);
 		setPlayers(match.players && match.players.length > 0 ? match.players : match.teams.reduce((prev, curr) => 
 		{
 			if (prev)

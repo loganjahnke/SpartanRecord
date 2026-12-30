@@ -708,7 +708,7 @@ export class SCFirebase
 	 */
 	public async SetCSRS(gamertag: string, season?: string, data?: Partial<CSRDataSchema>[]): Promise<void>
 	{
-		if (!data) { return; }
+		if (!data || data.length === 0) { return; } // do not erase saved CSRs if they failed to load
 		Debugger.Print("SCFirebase", "SetCSRS()", gamertag);
 		
 		if (!season) { await this.__set(`csrs/${gamertag}/current`, data); }

@@ -109,6 +109,8 @@ export function PlayerView(props: ViewProps)
 		// Error checking
 		if (firebasePlayer.serviceRecord.IsEmpty() && gruntAPIPlayer.serviceRecord.IsEmpty())
 		{
+			clearLoadingMessages();
+			app.RemoveFromSyncing(gamertag);
 			setError("Cannot load data, try again later.");
 			return false;
 		}

@@ -19,8 +19,17 @@ import { SCFirebase } from "./SCFirebase";
 import { GetAppCheckHeaders } from "./AppCheck";
 import { Leaderboard343 } from "../Objects/Model/Leaderboard343";
 
+/** The URL of the API */
+const API_URL = "https://sr-nextjs.vercel.app/api/halodotapi";
+
 export class SCPostman
 {
+	/** Called when the API refuses a request because too many were sent */
+	public OnRateLimited?: () => void;
+
+	/** The rate limit check in progress, shared by requests that fail at the same time */
+	private __rateLimitCheck?: Promise<boolean>;
+
 	private __playlists: HaloDotAPIPlaylist[];
 	private __playlistWeights: Map<string, PlaylistWeights>;
 	private __version: string;
@@ -195,7 +204,7 @@ export class SCPostman
 	{
 		Debugger.Print("SCPostman", "GetCareerRank()", player.gamertag);
 		const careerRankData = await this.__fetch(`/games/halo-infinite/stats/multiplayer/players/${player.gamertag}/career-rank`) as CareerRankSchema;
-		player.careerRank = careerRankData;
+		if (careerRankData?.data) { player.careerRank = careerRankData; }
 	}
 	//#endregion
 
@@ -287,7 +296,7 @@ export class SCPostman
 	{
 		Debugger.Print("SCPostman", "GetMaps()");
 		const result = await this.__fetch("/games/halo-infinite/metadata/multiplayer/maps");
-		return result.data as AutocodeMap[];
+		return (result?.data ?? []) as AutocodeMap[];
 	}
 
 	/**
@@ -304,7 +313,7 @@ export class SCPostman
 		Debugger.Print("SCPostman", "GetPlaylists()", "Hit");
 
 		const result = await this.__fetch("/games/halo-infinite/metadata/multiplayer/playlists");
-		const playlists = result.data as HaloDotAPIPlaylist[];
+		const playlists = (result?.data ?? []) as HaloDotAPIPlaylist[];
 
 		for (const playlist of playlists)
 		{
@@ -356,7 +365,7 @@ export class SCPostman
 	{
 		Debugger.Print("SCPostman", "GetVariants()", "Hit");
 		const result = await this.__fetch("/games/halo-infinite/metadata/multiplayer/modes/categories");
-		return result.data as HaloDotAPICategory[];
+		return (result?.data ?? []) as HaloDotAPICategory[];
 	}
 
 	/**
@@ -366,7 +375,7 @@ export class SCPostman
 	{
 		Debugger.Print("SCPostman", "GetMedals()", "Hit");
 		const result = await this.__fetch("/games/halo-infinite/metadata/multiplayer/medals");
-		return result.data as AutocodeMedal[];
+		return (result?.data ?? []) as AutocodeMedal[];
 	}
 
 	/**
@@ -376,7 +385,7 @@ export class SCPostman
 	{
 		Debugger.Print("SCPostman", "GetTeams()", "Hit");
 		const result = await this.__fetch("/games/halo-infinite/metadata/multiplayer/teams");
-		return result.data as AutocodeTeam[];
+		return (result?.data ?? []) as AutocodeTeam[];
 	}
 
 	/**
@@ -398,7 +407,7 @@ export class SCPostman
 	{
 		Debugger.Print("SCPostman", "GetStore()", "Hit");
 		const result = await this.__fetch("/games/halo-infinite/stores/main") as HaloDotAPIStore;
-		return result.data.offerings;
+		return result?.data?.offerings ?? [];
 	}
 
 	/**
@@ -409,7 +418,7 @@ export class SCPostman
 	{
 		Debugger.Print("SCPostman", "GetClips()", "Hit");
 		const result = await this.__fetch(`/games/halo-infinite/media/players/${gamertag}/clips`) as HaloDotAPIClips;
-		return result.data;
+		return result?.data ?? [];
 	}
 
 	/**
@@ -503,6 +512,7 @@ export class SCPostman
 		
 		// Get matches
 		const results = await this.__fetch(`/games/halo-infinite/stats/multiplayer/players/${gamertag}/matches${typeParam}${countParam}${offsetParam}`);
+		if (!results?.data) { return []; }
 		if (customs || local) { return results.data; }
 
 		// Get playlists to see the likelihood of that match experience
@@ -556,7 +566,8 @@ export class SCPostman
 	public async GetMatches(ids: string[]): Promise<MatchSchema[]>
 	{
 		Debugger.Print("SCPostman", "GetMatches()", `Hit x${ids.length}`);
-		return await Promise.all(ids.map(id => this.__fetch(`/games/halo-infinite/stats/multiplayer/matches/${id}`)));
+		const matches = await Promise.all(ids.map(id => this.__fetch(`/games/halo-infinite/stats/multiplayer/matches/${id}`)));
+		return matches.filter(match => !!match?.data);
 	}
 	//#endregion
 
@@ -693,7 +704,7 @@ export class SCPostman
 		let config = {
 			method: "get",
 			maxBodyLength: Infinity,
-			url: "https://sr-nextjs.vercel.app/api/halodotapi?path=" + node,
+			url: API_URL + "?path=" + node,
 			headers: await GetAppCheckHeaders()
 		};
 
@@ -705,6 +716,7 @@ export class SCPostman
 		catch (error: any)
 		{
 			Debugger.AxiosError(node, error);
+			if (await this.__isRateLimited(error)) { this.OnRateLimited?.(); }
 		}
 
 		if (result?.status === 200)
@@ -718,6 +730,29 @@ export class SCPostman
 		}
 
 		return result?.data;
+	}
+
+	/**
+	 * Checks if a request failed because too many were sent.
+	 * Vercel's own 429 has no CORS headers, so the browser hides it and it looks like a network error.
+	 * The rate limit only counts GETs, so if a HEAD gets through then the API is up and the GET was blocked.
+	 * @param error the axios error
+	 * @returns true if the request was rate limited
+	 */
+	private async __isRateLimited(error: any): Promise<boolean>
+	{
+		if (error?.response) { return error.response.status === 429; }
+		if (error?.code !== "ERR_NETWORK") { return false; }
+
+		if (!this.__rateLimitCheck)
+		{
+			this.__rateLimitCheck = axios.head(API_URL, { timeout: 5000, validateStatus: () => true })
+				.then(() => true)
+				.catch(() => false)
+				.finally(() => { this.__rateLimitCheck = undefined; });
+		}
+
+		return this.__rateLimitCheck;
 	}
 
 	/**
