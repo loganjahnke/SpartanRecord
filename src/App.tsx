@@ -12,6 +12,7 @@ import { useCallback, useMemo, useState } from "react";
 import { MultiMatchesView } from "./Pages/Matches/MultiMatchesView";
 import { FilteredView } from "./Pages/FilteredView";
 import { SCData } from "./Database/SCData";
+import { StartAppCheck } from "./Database/AppCheck";
 import { HomeView } from "./Pages/HomeView";
 import { AHAppBar } from "./Assets/Components/Layout/AHAppBar";
 import { AHDrawer, SRTabs } from "./Assets/Components/Layout/AHDrawer";
@@ -49,13 +50,15 @@ const firebaseConfig = {
 	measurementId: process.env.REACT_APP_MEASUREMENT_ID
 };
 
+const app = initializeApp(firebaseConfig);
+StartAppCheck(app);
+
 const App = () =>
 {
 	//#region Firebase
-	const app = initializeApp(firebaseConfig);
 	const database = getDatabase(app);
 	const analytics = getAnalytics();
-	const arrowhead = useMemo(() => new SCData(app, database, analytics), [app, database, analytics]);
+	const arrowhead = useMemo(() => new SCData(app, database, analytics), [database, analytics]);
 	//#endregion
 
 	//#region State

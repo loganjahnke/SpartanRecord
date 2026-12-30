@@ -16,6 +16,7 @@ import { HaloDotAPIClip, HaloDotAPIClips } from "./Schemas/HaloDotAPIClip";
 import { CareerRankSchema } from "./Schemas/CareerRankSchema";
 import { AllSeasons } from "../Objects/Helpers/AllSeasons";
 import { SCFirebase } from "./SCFirebase";
+import { GetAppCheckHeaders } from "./AppCheck";
 import { Leaderboard343 } from "../Objects/Model/Leaderboard343";
 
 export class SCPostman
@@ -693,6 +694,7 @@ export class SCPostman
 			method: "get",
 			maxBodyLength: Infinity,
 			url: "https://sr-nextjs.vercel.app/api/halodotapi?path=" + node,
+			headers: await GetAppCheckHeaders()
 		};
 
 		let result: any;
